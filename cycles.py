@@ -1401,7 +1401,8 @@ class CyclesTree(Tree):
             return
         self.addColumn()
         transcolor,transtex,_ = self.getColorTex(["Translucency Color"], "COLOR", BLACK)
-        if transtex is None:
+        k = self.getSubsurfaceK()
+        if transtex is None and k is None:
             transtex = self.diffuseTex
         transwt,wttex,texslot = self.getColorTex("getChannelTranslucencyWeight", "NONE", 0, isMask=True)
         sss,ssscolor,ssstex,sssmode = self.getSSSColor()
@@ -1436,15 +1437,41 @@ class CyclesTree(Tree):
             self.cycles = node
         else:
             gamma = self.addNode("ShaderNodeGamma")
-            gamma.inputs["Gamma"].default_value = 3.5
+            gamma.inputs["Gamma"].default_value = (3.5 if k is None else 2.0)
             self.linkColor(transtex, gamma, transcolor, "Color")
-            self.links.new(gamma.outputs["Color"], node.inputs["Color"])
+            if k is None:
+                self.links.new(gamma.outputs["Color"], node.inputs["Color"])
+            else:
+                scale,a,b,kout = self.addMixRgbNode('MULTIPLY')
+                scale.label = "Translucency K"
+                scale.inputs[0].default_value = 1.0
+                self.links.new(gamma.outputs["Color"], a)
+                b.default_value[0:3] = k
+                self.links.new(kout, node.inputs["Color"])
             self.mixWithActive(transwt, wttex, texslot, node)
         self.column += 1
         self.linkBumpNormal(node)
         LS.usedFeatures["Transparent"] = True
         self.thickness = 1.0
         self.endSSS()
+
+
+    def getSubsurfaceK(self):
+        """Skin Method Volume Skin: per-channel interior reflectance K for the subsurface colour, or None for T^3.5.
+
+        The subsurface colour becomes Translucency Color^2 x K, as the Extended Principled base colour does with Skin
+        Method IRAY. PBR Skin (and surfaces on a figure whose body is PBR Skin) and Iray Uber surfaces that are not thin
+        walled, when the diffuse colour comes from a texture or a colour-effect group; other surfaces keep the fixed power.
+        """
+        if GS.skinMethod != 'VOLUME' or getattr(self, "diffuseInput", None) is None:
+            return None
+        if self.owner.shader == 'UBER_IRAY':
+            if self.owner.isThinWall:
+                return None
+            from .uber_skin_color import interiorK
+            return interiorK(self.owner)
+        from .pbr_skin_color import translucencyK
+        return translucencyK(self.owner)
 
 
     def getSSSColor(self):
