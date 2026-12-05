@@ -1563,6 +1563,14 @@ class Geometry(Asset, Channels):
         uvset = self.uv_set
         if not uvset:
             return dict([(bump, 1.0) for bump in bumps])
+
+        if len(me.polygons) != len(self.faces) or not uvset.checkSize(me):
+            # The uv set belongs to another topology, e.g. a lod mesh from a dbz file.
+            # Leave the bump height uncorrected.
+            if GS.verbosity >= 3:
+                print("No bump factors: uv set does not fit %s" % me.name)
+            return {}
+
         uvcoords = {}
         polyverts = uvset.getPolyVerts(me)
         nfaces = len(me.polygons)
