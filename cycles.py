@@ -1463,7 +1463,7 @@ class CyclesTree(Tree):
         Method IRAY. PBR Skin (and surfaces on a figure whose body is PBR Skin) and Iray Uber surfaces that are not thin
         walled, when the diffuse colour comes from a texture or a colour-effect group; other surfaces keep the fixed power.
         """
-        if GS.skinMethod != 'VOLUME' or getattr(self, "diffuseInput", None) is None:
+        if GS.skinMethod != 'IRAY' or getattr(self, "diffuseInput", None) is None:
             return None
         if self.owner.shader == 'UBER_IRAY':
             if self.owner.isThinWall:

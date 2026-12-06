@@ -646,19 +646,16 @@ class DAZ_OT_GlobalSettings(DazPropsOperator):
         description = "Factor to multiply bump distance")
 
     skinMethod : EnumProperty(
-        items = [('IRAY', "IRAY", ("Usually the most accurate conversion of PBR Skin and Iray Uber skin materials,\n" +
-                                   "BSDF: Use translucency and volume nodes.\n" +
-                                   "  This only works with Cycles and has problems with skin map bleeding in Blender 3.3 and later,\n" +
-                                   "  unless skin materials are replaced by a single UDIM material.\n" +
-                                   "Extended Principled: Skin color is worked out from the skin's subsurface settings,\n" +
-                                   "  instead of a fixed formula that can make some skins too dark or too red")),
-                 ('SSS', "SSS", "Replace translucency and volume with subsurface scattering"),
+        items = [('IRAY', "IRAY", ("Replace translucency and volume with subsurface scattering\n" +
+                                   "Skin color is worked out from the skin's subsurface settings.\n" +
+                                   "This usually gives the most faithful skin materials")),
+                 ('SSS', "SSS", "Replace translucency and volume with subsurface scattering.\n" +
+                                "Some skins can be too dark or too red"),
                  ('AltSSS', "Alternative SSS", "Alternative handling of SSS suggested by Midnight Arrow"),
-                 ('VOLUME', "Volume Skin", ("Skin color is worked out from the skin's subsurface settings,\n" +
-                                            "instead of a fixed formula that can make some skins too dark or too red.\n" +
-                                            "Works with Extended Principled and BSDF.\n" +
-                                            "Extended Principled: the same as IRAY.\n" +
-                                            "BSDF: subsurface scattering instead of translucency and volume, as with SSS"))],
+                 ('VOLUME', "Volume Skin", ("BSDF: Use translucency and volume nodes.\n" +
+                                            "  This only works with Cycles and has problems with skin map bleeding in Blender 3.3 and later,\n" +
+                                            "  unless skin materials are replaced by a single UDIM material.\n" +
+                                            "Extended Principled: The same as IRAY"))],
         name = "Skin Method",
         description = "Conversion method for volumetric skin materials")
 
