@@ -653,7 +653,12 @@ class DAZ_OT_GlobalSettings(DazPropsOperator):
                                    "Extended Principled: Skin color is worked out from the skin's subsurface settings,\n" +
                                    "  instead of a fixed formula that can make some skins too dark or too red")),
                  ('SSS', "SSS", "Replace translucency and volume with subsurface scattering"),
-                 ('AltSSS', "Alternative SSS", "Alternative handling of SSS suggested by Midnight Arrow")],
+                 ('AltSSS', "Alternative SSS", "Alternative handling of SSS suggested by Midnight Arrow"),
+                 ('VOLUME', "Volume Skin", ("Skin color is worked out from the skin's subsurface settings,\n" +
+                                            "instead of a fixed formula that can make some skins too dark or too red.\n" +
+                                            "Works with Extended Principled and BSDF.\n" +
+                                            "Extended Principled: the same as IRAY.\n" +
+                                            "BSDF: subsurface scattering instead of translucency and volume, as with SSS"))],
         name = "Skin Method",
         description = "Conversion method for volumetric skin materials")
 
