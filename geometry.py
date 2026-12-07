@@ -194,7 +194,7 @@ class GeoNode(Node, SimNode):
             if GS.useMultires and hdob.data.polygons:
                 self.hdType = addMultires(context, ob, hdob, False, self.data.SubDIALevel, self.data)
             if self.hdType in ['MULTIRES', 'HIGHDEF']:
-                if len(hdob.data.uv_layers) == 0:
+                if any(layer.name not in hdob.data.uv_layers for layer in ob.data.uv_layers):
                     copyUvLayers(context, ob, hdob)
             elif self.hdType == 'NONE':
                 print("HD mesh same as base mesh:", ob.name)
@@ -785,7 +785,8 @@ class DAZ_OT_MakeMultires(DazPropsOperator, IsMesh):
         print('Base "%s", HD "%s"' % (baseob.name, hdob.name))
         hdtype = addMultires(context, baseob, hdob, False, None, None)
         if hdtype == 'MULTIRES':
-            if self.useNewUvs or len(hdob.data.uv_layers) == 0:
+            if (self.useNewUvs or
+                any(layer.name not in hdob.data.uv_layers for layer in baseob.data.uv_layers)):
                 copyUvLayers(context, baseob, hdob)
             ok,msg = copyVertexGroups(baseob, hdob)
             if not ok:
