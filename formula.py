@@ -71,7 +71,10 @@ class Formula:
             op = struct["op"]
             if op == "push":
                 if "url" in struct.keys():
-                    ref,key = self.getRefKey(struct["url"])
+                    url = struct["url"]
+                    if not url:
+                        return None,None,0
+                    ref,key = self.getRefKey(url)
                     if ref is None or key != "value":
                         return None,None,0
                     asset = self.getAsset(ref)
@@ -186,7 +189,7 @@ class Formula:
         if formula["stage"] == "mult":
             opers = formula["operations"]
             key,type,path,comp = self.evalUrl(opers[0], rig)
-            if key in ignore:
+            if key in ignore or not key:
                 pass
             elif type == "value":
                 if not expr.props:
@@ -220,10 +223,11 @@ class Formula:
 
 
     def evalUrl(self, oper, rig):
-        if "url" not in oper.keys():
-            print(oper)
-            raise RuntimeError("BUG: Operation without URL")
-        prop,type,_fileref,_url = self.getPropAndType(oper["url"], rig)
+        url = oper.get("url", "")
+        if not url:
+            print("Operation without URL: %s" % oper)
+            return "", "value" , "", 0
+        prop,type,_fileref,_url = self.getPropAndType(url, rig)
         path,comp,default = self.parseChannel(type)
         return prop,type,path,comp
 
