@@ -325,7 +325,7 @@ class PbrTree(CyclesTree):
         Iray Uber, not thin walled, Extended Principled, and the default build makes the translucency mix with a linked
         base input (a colour-effect group or a diffuse texture). Surfaces with a constant base colour keep today's build.
         """
-        if not (GS.skinMethod in ('IRAY', 'VOLUME') and
+        if not (GS.skinMethod in ('IRAY_SSS', 'IRAY_VOLUME') and
                 LS.materialMethod == 'EXTENDED_PRINCIPLED' and
                 self.owner.shader == 'UBER_IRAY' and
                 not self.owner.isThinWall and
@@ -355,7 +355,7 @@ class PbrTree(CyclesTree):
         if getattr(self, "uberTranslucency", False):
             from .uber_skin_color import interiorK
             return interiorK(self.owner)
-        if GS.skinMethod in ('IRAY', 'VOLUME'):
+        if GS.skinMethod in ('IRAY_SSS', 'IRAY_VOLUME'):
             from .pbr_skin_color import translucencyK
             return translucencyK(self.owner)
         return None

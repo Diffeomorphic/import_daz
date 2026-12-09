@@ -59,7 +59,7 @@ class GlobalSettings:
         self.sssMethod = 'BURLEY_SKIN'
         self.displacementMethod = 'BOTH'
         self.toonMethod = 'FREESTYLE'
-        self.skinMethod = 'IRAY'
+        self.skinMethod = 'IRAY_SSS'
         self.useSimplifiedCoat = False
         self.viewportColors = 'GUESS'
         self.skinColor0 = 0.6

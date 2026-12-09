@@ -646,16 +646,18 @@ class DAZ_OT_GlobalSettings(DazPropsOperator):
         description = "Factor to multiply bump distance")
 
     skinMethod : EnumProperty(
-        items = [('IRAY', "IRAY", ("Replace translucency and volume with subsurface scattering\n" +
-                                   "Skin color is worked out from the skin's subsurface settings.\n" +
-                                   "This usually gives the most faithful skin materials")),
+        items = [('IRAY_SSS', "IRAY (SSS)",
+                    ("Replace translucency and volume with subsurface scattering\n" +
+                     "Skin color is worked out from the skin's subsurface settings.\n" +
+                     "This usually gives the most faithful skin materials")),
+                 ('IRAY_VOLUME', "IRAY (Volume)",
+                    ("BSDF: Use translucency and volume nodes.\n" +
+                     "  This only works with Cycles and has problems with skin map bleeding in Blender 3.3 and later,\n" +
+                     "  unless skin materials are replaced by a single UDIM material.\n" +
+                     "Extended Principled: The same as IRAY (SSS)")),
+                 #('AltSSS', "Alternative SSS", "Alternative handling of SSS suggested by Midnight Arrow"),
                  ('SSS', "SSS", "Replace translucency and volume with subsurface scattering.\n" +
-                                "Some skins can be too dark or too red"),
-                 ('AltSSS', "Alternative SSS", "Alternative handling of SSS suggested by Midnight Arrow"),
-                 ('VOLUME', "Volume Skin", ("BSDF: Use translucency and volume nodes.\n" +
-                                            "  This only works with Cycles and has problems with skin map bleeding in Blender 3.3 and later,\n" +
-                                            "  unless skin materials are replaced by a single UDIM material.\n" +
-                                            "Extended Principled: The same as IRAY"))],
+                                "Some skins can be too dark or too red")],
         name = "Skin Method",
         description = "Conversion method for volumetric skin materials")
 
