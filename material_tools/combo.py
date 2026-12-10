@@ -102,7 +102,10 @@ class DAZ_OT_MakeComboMaterials(MaterialSelector, DazPropsOperator):
                 pass
             elif node.type == 'GROUP':
                 treename = node.node_tree.name
-                if treename[0:4] == "DAZ ":
+                if treename.startswith("DAZ Subsurface"):
+                    # Same slots for all SSS methods. Lips and nails can have another one than the active material.
+                    slot = "Subsurface:%s" % link.to_socket.name
+                elif treename[0:4] == "DAZ ":
                     slot = "%s:%s" % (treename[4:], link.to_socket.name)
                 elif treename.endswith("Combo"):
                     raise DazError("Combo group already exists")

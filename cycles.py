@@ -240,6 +240,7 @@ class CyclesTree(Tree):
         self.diffuseColor = WHITE
         self.diffuse = None
         self.diffuseTex = None
+        self.diffuseEffect = None
         self.normal = None
         self.normalval = 0.0
         self.normaltex = None
@@ -867,6 +868,7 @@ class CyclesTree(Tree):
         tint = self.getColor(["SSS Reflectance Tint"], WHITE)
         effect = self.getValue(["Base Color Effect"], 0)
         hasEffect,self.diffuseInput = self.buildColorEffect(effect, color, tex, tint, fac, factex, self.diffuse)
+        self.diffuseEffect = (self.diffuseInput if hasEffect else None)
         if self.cycles:
             self.links.new(self.cycles.outputs["BSDF"], self.diffuse.inputs["BSDF"])
         roughness,roughtex,_ = self.getColorTex(["Diffuse Roughness"], "NONE", 0, False)
@@ -1449,11 +1451,59 @@ class CyclesTree(Tree):
                 b.default_value[0:3] = k
                 self.links.new(kout, node.inputs["Color"])
             self.mixWithActive(transwt, wttex, texslot, node)
+            if k is not None and node.inputs["BSDF"].links:
+                self.blendDiffuseSubsurface(node, kout)
         self.column += 1
         self.linkBumpNormal(node)
         LS.usedFeatures["Transparent"] = True
         self.thickness = 1.0
         self.endSSS()
+
+
+    def blendDiffuseSubsurface(self, node, transout):
+        """Use the same skin color for diffuse and subsurface, as Extended Principled does.
+
+        The color is the diffuse color mixed with the translucency color (transout) by the final subsurface weight.
+        Suggested in issue 129.
+        """
+        weight = node.inputs["Fac"]
+        effect = self.getValue(["Base Color Effect"], 0)
+        if effect and not self.diffuseEffect and self.owner.shader == 'UBER_IRAY':
+            # buildDiffuse leaves out the effect if the diffuse color is white, but the texture still splits the light.
+            _,self.diffuseEffect = self.buildColorEffect(effect, WHITE, self.diffuseInput, WHITE, 1, None, self.diffuse, force=True)
+        if self.diffuseEffect:
+            # The fac output of the color effect group (Transmit Fac or Intensity Fac) is the part of the light that
+            # the diffuse color reflects. The rest goes to subsurface. If it doesn't, it is lost and the skin gets
+            # too dark or green.
+            facout = self.getLink(self.diffuse, "Fac").from_socket
+            if weight.links:
+                share = self.addOneMinus(weight.links[0].from_socket)
+                self.links.new(share.outputs[0], self.diffuseEffect.inputs["Fac"])
+            else:
+                self.diffuseEffect.inputs["Fac"].default_value = 1 - weight.default_value
+            self.replaceSlot(self.diffuse, "Fac", 1.0)
+            self.links.new(self.addOneMinus(facout).outputs[0], weight)
+        mix,a,b,out = self.addMixRgbNode('MIX')
+        mix.label = "Skin Color"
+        self.copySlot(weight, mix.inputs[0])
+        self.copySlot(self.diffuse.inputs["Color"], a)
+        self.links.new(transout, b)
+        self.links.new(out, self.diffuse.inputs["Color"])
+        self.links.new(out, node.inputs["Color"])
+
+
+    def addOneMinus(self, socket):
+        sub = self.addNode("ShaderNodeMath", self.column-1)
+        sub.operation = 'SUBTRACT'
+        sub.inputs[0].default_value = 1
+        self.links.new(socket, sub.inputs[1])
+        return sub
+
+
+    def copySlot(self, src, trg):
+        trg.default_value = src.default_value
+        if src.links:
+            self.links.new(src.links[0].from_socket, trg)
 
 
     def getSubsurfaceK(self):

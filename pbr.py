@@ -258,7 +258,7 @@ class PbrTree(CyclesTree):
         if effect:
             fac,factex = 1-transwt, wttex
             if self.uberTranslucency and wttex:
-                factex = self.addOneMinus(wttex)    # diffuse share 1 - weight x map
+                factex = self.addOneMinus(colorOutput(wttex))    # diffuse share 1 - weight x map
                 fac = 1
             hasEffect,effnode = self.buildColorEffect(effect, color, tex, tint, fac, factex, self.pbr, facslot=None, colorslot="Base Color", force=self.uberTranslucency)
         if effect and hasEffect:
@@ -334,14 +334,6 @@ class PbrTree(CyclesTree):
             return False
         group = (bool(effect) and (1-transwt) != 0 and not (isWhite(color) and isWhite(tint)))
         return group or (transwt > 0 and tex is not None)
-
-
-    def addOneMinus(self, tex):
-        sub = self.addNode("ShaderNodeMath", self.column-1)
-        sub.operation = 'SUBTRACT'
-        sub.inputs[0].default_value = 1
-        self.links.new(colorOutput(tex), sub.inputs[1])
-        return sub
 
 
     def getTranslucencyK(self, linkedBase):
